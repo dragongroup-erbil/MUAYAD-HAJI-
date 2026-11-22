@@ -266,15 +266,16 @@ const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=12
 const NIGHT=new THREE.Group();NIGHT.visible=false;S.add(NIGHT);
 const bulbM=new THREE.MeshBasicMaterial({color:0xfff1d6});
 const haloM=new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.9});
-const poolM=new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55});
+const poolM=new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.3,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
 const poolG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 function lightAt(x,y,z,r,pool){const b=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),bulbM);b.position.set(x,y,z);NIGHT.add(b);
-  const h=new THREE.Sprite(haloM);h.position.set(x,y,z);h.scale.set(3.2,3.2,1);NIGHT.add(h);
-  const p=new THREE.Mesh(poolG,poolM);p.position.set(x,0.25,z);p.scale.set(pool,1,pool);NIGHT.add(p)}
-LAMPS.forEach(l=>lightAt(l[0],l[1],l[2],1,14));
+  const h=new THREE.Sprite(haloM);h.position.set(x,y,z);h.scale.set(2.2,2.2,1);NIGHT.add(h);
+  const p=new THREE.Mesh(poolG,poolM);p.position.set(x,0.6,z);p.scale.set(pool,1,pool);NIGHT.add(p)}
+LAMPS.forEach(l=>lightAt(l[0],l[1],l[2],1,11));
 // porch downlights + garden bollards along the spine route
 [[4,3.9,-60],[10,3.9,-60],[16,3.9,-60],[7,3.9,-66],[13,3.9,-66],[46.5,3.7,-3],[46.5,3.7,4],[52,3.7,0]].forEach(l=>lightAt(l[0],l[1],l[2],1,9));
 for(let k=0;k<9;k++){lightAt(-2+Math.sin(k)*0.5,0.9,72+k*8,1,6);lightAt(10.5,0.9,72+k*8,1,6)}
+const MOON=new THREE.DirectionalLight(0x9db4e0,0);MOON.position.set(160,220,-120);S.add(MOON);
 const PL=[];[[10,5,-62],[46,5,0],[4.3,4,0],[4.3,4,40],[15,7,-85],[-40,7,-95],[50,7,-95],[30,6,10]].forEach(p=>{const l=new THREE.PointLight(0xffc27a,0,46,1.5);l.position.set(...p);S.add(l);PL.push(l)});
 let H=1,frust=150;
 function size(){const w=hero.clientWidth,h=hero.clientHeight;R.setSize(w,h,false);CMP.setSize(w,h);CMP.setPixelRatio(Math.min(devicePixelRatio,2));const a=w/h;H=frust;cam.left=-H*a/2;cam.right=H*a/2;cam.top=H/2;cam.bottom=-H/2;cam.updateProjectionMatrix()}
@@ -349,12 +350,12 @@ function setSun(hr){const hh=Math.floor(hr),mm=Math.round((hr-hh)*60);suno.textC
   sun.position.copy(d.v.clone().multiplyScalar(300));sun.target.position.set(0,0,0);
   const day=Math.max(0,Math.min(1,(el+2)/12)),gold=Math.max(0,1-Math.abs(el-6)/10);
   sun.intensity=2.8*day;sun.color.setHSL(0.08,0.9*gold+0.1,0.55+0.4*(1-gold));
-  hemi.intensity=0.25+1.1*day;hemi.color.setHSL(0.1-0.45*(1-day)*0.5,0.5,0.55+0.35*day);
+  hemi.intensity=0.32+0.8*day;hemi.color.copy(new THREE.Color(0x7d93bd).lerp(new THREE.Color(0xfff8ee),day));hemi.groundColor.copy(new THREE.Color(0x1c1f27).lerp(new THREE.Color(0xb9a98e),day));
   const night=el<-1,dusk=Math.max(0,Math.min(1,(3-el)/7));hero.classList.toggle('night',night);
-  const bg=new THREE.Color(0xf2ede4).lerp(new THREE.Color(0x0d1220),Math.pow(dusk,1.3));S.background.copy(bg);S.fog.color.copy(bg);
-  NIGHT.visible=dusk>0.35;haloM.opacity=poolM.opacity=Math.max(0,(dusk-.35)/.65)*.9;PL.forEach(l=>l.intensity=Math.max(0,(dusk-.35)/.65)*900);
-  BLOOM.strength=0.95*Math.max(0,(dusk-.3)/.7);BLOOM.threshold=0.82-0.25*dusk;R.toneMappingExposure=1.05-0.15*dusk;
-  GLASS.forEach(m=>{m.emissive.setHex(0xffc472);m.emissiveIntensity=night?1.25:Math.max(0,(4-el)/8)})}
+  const bg=new THREE.Color(0xf2ede4).lerp(new THREE.Color(0x182235),Math.pow(dusk,1.3));S.background.copy(bg);S.fog.color.copy(bg);
+  const nf=Math.max(0,(dusk-.35)/.65);NIGHT.visible=nf>0;haloM.opacity=nf*.85;poolM.opacity=nf*.3;PL.forEach(l=>l.intensity=nf*380);MOON.intensity=0.55*nf;
+  BLOOM.strength=0.55*nf;BLOOM.threshold=0.9-0.15*nf;BLOOM.radius=0.35;R.toneMappingExposure=1.05;
+  GLASS.forEach(m=>{m.emissive.setHex(0xffc98a);m.emissiveIntensity=0.55*nf;m.opacity=0.62+0.3*nf})}
 sunr.oninput=()=>setSun(+sunr.value);season.onchange=()=>setSun(+sunr.value);
 /* ===== realistic / white model ===== */
 let ORIG=new Map(),EDGES=[];
