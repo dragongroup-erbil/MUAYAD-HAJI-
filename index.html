@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="The Healing Spine — Cancer Center, Erbil. Design 7, Muayad Salih AbduAllah.">
+<title>The Healing Spine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, architectural — a studio's project page for a cancer center
+   IDEA: the physical presentation model on a plinth, which you can walk around and lift floors off
+   PICTURE: the live 3D model of the building on its site, axonometric, full width
+   COLOUR and TYPE: warm stone paper, ink, one bronze accent (the timber fins); Cormorant italic titles + Inter text — same identity as the printed sheets
+   LAYOUT: model first, then the idea, the views, the drawings; one column of bands */
+:root{color-scheme:light dark;--bg:light-dark(#f2ede4,#16130f);--panel:light-dark(#fbf8f2,#201c17);--ink:light-dark(#2b2620,#efe8dc);--mute:light-dark(#7d7366,#a99e8e);--line:light-dark(#d9cfbf,#3a332a);--acc:#a8763e;--acc2:light-dark(#7a5427,#d3a26a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+a{color:var(--acc2)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(36px,5vw,80px) max(5vw,16px)}
+nav{position:sticky;top:0;z-index:20;display:flex;gap:4px 22px;align-items:center;flex-wrap:wrap;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .brand{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:22px;margin-inline-end:auto;color:var(--ink);text-decoration:none}
+nav a{font-size:14px;text-decoration:none;color:var(--ink);opacity:.8;padding:8px 0}
+nav a:hover{opacity:1;color:var(--acc2)}
+/* hero viewer */
+#hero{position:relative;height:min(82vh,860px);min-height:520px;background:radial-gradient(120% 90% at 30% 20%,light-dark(#fbf8f2,#26211b),var(--bg));border-bottom:1px solid var(--line);overflow:hidden}
+#hero::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 45%,transparent 55%,rgba(40,28,15,.16));z-index:1}
+.htitle,.controls,.tools,#cap,#hint,#load{z-index:2}
+#hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#hero canvas:active{cursor:grabbing}
+.htitle{position:absolute;left:max(5vw,16px);top:28px;pointer-events:none;max-width:560px}
+.htitle h1{font-size:clamp(44px,7vw,92px)}
+.htitle p{margin:10px 0 0;color:var(--mute);font-size:15px}
+.controls{position:absolute;left:max(5vw,16px);right:max(5vw,16px);bottom:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:flex;flex-wrap:wrap;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:0 8px 30px rgba(40,30,20,.12)}
+.seg button{font:500 14px Inter,sans-serif;color:var(--ink);background:none;border:0;border-radius:999px;padding:0 16px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.lev input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lev{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 18px;box-shadow:0 8px 30px rgba(40,30,20,.12)}
+.lev label{font-size:13px;color:var(--mute)}
+.lev output{font:600 14px Inter;min-width:118px;color:var(--acc2)}
+.lev input{accent-color:var(--acc);width:160px;height:38px}
+#load{position:absolute;inset:auto 0 0 0;height:3px;background:var(--line)}
+#load i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.tools{position:absolute;right:max(5vw,16px);top:96px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.play{font:600 15px Inter,sans-serif;color:#fff;background:var(--acc);border:0;border-radius:999px;min-height:46px;padding:0 22px;cursor:pointer;box-shadow:0 10px 30px rgba(168,118,62,.4)}
+.play:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.lev select{font:500 14px Inter;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;min-height:34px;padding:0 10px}
+#cap{position:absolute;left:max(5vw,16px);top:50%;transform:translateY(-30%);max-width:420px;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:22px 24px 18px;opacity:0;pointer-events:none;transition:opacity .6s}
+#cap.on{opacity:1}
+#cap small{font-size:13px;color:var(--acc2);font-weight:600}
+#cap h3{font-size:clamp(28px,3vw,40px);margin:6px 0 8px}
+#cap p{margin:0;color:var(--mute);font-size:15px}
+#cap i{display:block;height:2px;background:var(--acc);margin-top:16px;width:0}
+#hero.night{background:radial-gradient(120% 90% at 30% 20%,#1d2433,#0b0d14)}
+#hero.night .htitle h1,#hero.night .htitle p,#hero.night #hint{color:#e8e2d6}
+#hero.story .htitle{opacity:0;transition:opacity .6s}
+@media(max-width:860px){.tools{top:auto;bottom:84px;right:auto;left:max(5vw,16px);align-items:flex-start}#cap{top:auto;bottom:150px;transform:none;max-width:calc(100% - 32px)}}
+
+body.intro{overflow:hidden}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden}
+#splash .door{position:absolute;top:0;bottom:0;width:50.5%;background:radial-gradient(140% 100% at 50% 40%,light-dark(#f7f2e9,#221d17),var(--bg));transition:transform 1.6s cubic-bezier(.7,0,.2,1)}
+#splash .door.l{left:0;border-right:1px solid var(--line)}#splash .door.r{right:0;border-left:1px solid var(--line)}
+#splash.open .door.l{transform:translateX(-101%)}#splash.open .door.r{transform:translateX(101%)}
+#splash.open .sp-in{opacity:0;transform:scale(.96)}
+#splash.gone{display:none}
+.sp-in{position:relative;text-align:center;padding:24px;transition:opacity .7s,transform .9s}
+.sp-svg{width:min(360px,70vw);height:auto;display:block;margin:0 auto 10px}
+.ln{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.2s cubic-bezier(.6,0,.2,1) forwards}
+.ln.sp{stroke:var(--acc);stroke-width:9;animation-delay:.1s;animation-duration:1.4s}
+.ln.w1{animation-delay:1.0s}.ln.w2{animation-delay:1.25s}.ln.w3{animation-delay:1.5s}
+.dt{fill:var(--acc);opacity:0;animation:pop .5s 1.4s forwards}.dt.d2{animation-delay:1.6s}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes pop{to{opacity:1}}
+.sp-k{margin:0;color:var(--mute);font-size:14px;opacity:0;animation:up .8s 1.6s forwards}
+.sp-t{font-size:clamp(52px,9vw,120px);margin:6px 0 8px}
+.sp-t span{display:inline-block;opacity:0;transform:translateY(24px);animation:up .9s forwards}
+.sp-t span:nth-child(1){animation-delay:1.8s}.sp-t span:nth-child(2){animation-delay:2s}.sp-t span:nth-child(3){animation-delay:2.2s;color:var(--acc2)}
+.sp-s{margin:0 0 26px;color:var(--mute);opacity:0;animation:up .8s 2.5s forwards}
+.sp-load{width:220px;height:2px;background:var(--line);margin:0 auto 22px;opacity:0;animation:up .6s 2.6s forwards}
+.sp-load i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#enter{opacity:0;animation:up .8s 2.8s forwards}
+#enter:disabled{background:var(--mute);box-shadow:none;cursor:default}
+@keyframes up{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ln,.dt,.sp-k,.sp-t span,.sp-s,.sp-load,#enter{animation-duration:.01s;animation-delay:0s}#splash .door{transition:none}}
+#hint{position:absolute;right:max(5vw,16px);top:34px;font-size:13px;color:var(--mute);text-align:right}
+/* idea */
+.idea{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.idea h2{font-size:clamp(34px,4.4vw,52px)}
+.idea p{max-width:62ch;margin:18px 0 0}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 20px;border-top:1px solid var(--ink);padding-top:22px}
+.nums b{display:block;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(32px,3.6vw,46px);line-height:1;white-space:nowrap}
+.nums span{font-size:13px;color:var(--mute)}
+.prin{margin-top:34px;display:grid;gap:0}
+.prin div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.prin strong{font-weight:600}.prin em{color:var(--mute)}
+/* gallery */
+.sec h2{font-size:clamp(34px,4.4vw,52px);margin-bottom:24px}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.gal figure,.dr figure{margin:0;cursor:zoom-in}
+.gal img,.dr img{width:100%;display:block;border-radius:6px;box-shadow:0 14px 40px rgba(40,30,20,.16);transition:transform .4s}
+.gal img{aspect-ratio:16/9;object-fit:cover}
+.gal figure:hover img,.dr figure:hover img{transform:translateY(-3px)}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px;font-style:italic}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:18px;align-items:start}
+.dr .two{display:grid;gap:18px}
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:50;background:rgba(18,15,12,.94);display:none;flex-direction:column}
+#lb.on{display:flex}
+#lb .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;color:#efe8dc;font-size:14px;gap:10px}
+#lb .bar button{font:500 14px Inter;color:#efe8dc;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:999px;min-height:40px;padding:0 16px;cursor:pointer}
+#lb .view{flex:1;overflow:auto;display:grid;place-items:center}
+#lb img{max-width:96vw;max-height:84vh;display:block;cursor:zoom-in}
+#lb.zoom img{max-width:none;max-height:none;cursor:zoom-out}
+footer{border-top:1px solid var(--ink);display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between;font-size:14px;color:var(--mute)}
+footer b{color:var(--ink);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;font-weight:600}
+@media(max-width:860px){.idea,.dr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.gal{grid-template-columns:minmax(0,1fr)}.prin div{grid-template-columns:minmax(0,1fr);gap:2px}.lev input{width:110px}#hint{display:none}.htitle{top:18px}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.gal img,.dr img{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body class="intro">
+<div id="splash" aria-label="Intro">
+  <div class="door l"></div><div class="door r"></div>
+  <div class="sp-in">
+    <svg viewBox="0 0 400 300" class="sp-svg" aria-hidden="true">
+      <path class="ln w1" d="M70 70 L330 105"/><path class="ln w2" d="M95 150 L300 150"/><path class="ln w3" d="M40 225 L360 205"/>
+      <path class="ln sp" d="M205 40 L205 262"/><circle class="dt" cx="205" cy="40" r="5"/><circle class="dt d2" cx="205" cy="262" r="5"/>
+    </svg>
+    <p class="sp-k">Design 7 · Cancer Center · Erbil</p>
+    <h1 class="sp-t"><span>The</span> <span>Healing</span> <span>Spine</span></h1>
+    <p class="sp-s">Muayad Salih AbduAllah · Stage 4 Prefinal</p>
+    <div class="sp-load"><i id="spbar"></i></div>
+    <button id="enter" class="play" disabled>Preparing the model…</button>
+  </div>
+</div>
+<nav><a class="brand" href="#hero">The Healing Spine</a><a href="#idea">Idea</a><a href="#views">Views</a><a href="#drawings">Drawings</a></nav>
+
+<section id="hero" aria-label="Interactive 3D model">
+  <canvas id="c"></canvas>
+  <div class="htitle"><h1>The Healing Spine</h1><p>Cancer Center · Erbil — Design 7, Stage 4 Prefinal · Muayad Salih AbduAllah</p></div>
+  <div id="hint">Drag to turn · scroll or pinch to zoom<br><span id="lstat">Loading model…</span></div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="View">
+      <button data-v="ne" aria-pressed="true">Axonometric</button>
+      <button data-v="sw" aria-pressed="false">From the gardens</button>
+      <button data-v="top" aria-pressed="false">Site plan</button>
+      <button id="spin" aria-pressed="false">Turntable</button>
+    </div>
+    <div class="lev"><label for="lv">Floors</label><input id="lv" type="range" min="0" max="4" step="1" value="4"><output id="lvo">Whole building</output></div>
+  </div>
+  <div class="tools">
+    <button id="story" class="play">▶ Play the story</button>
+    <div class="seg" role="group" aria-label="Model style"><button data-m="real" aria-pressed="true">Realistic</button><button data-m="white" aria-pressed="false">White model</button></div>
+    <div class="lev"><label for="sunr">Sun</label><input id="sunr" type="range" min="5" max="21" step="0.25" value="15"><output id="suno">15:00</output>
+      <select id="season" aria-label="Season"><option value="355">22 Dec</option><option value="172">21 Jun</option><option value="326" selected>22 Nov</option></select></div>
+  </div>
+  <div id="cap" aria-live="polite"><small id="capn"></small><h3 id="capt"></h3><p id="capp"></p><i id="capbar"></i></div>
+  <div id="load"><i></i></div>
+</section>
+
+<section id="idea" class="band"><div class="wrap idea">
+  <div>
+    <h2>One public spine carries the patient from arrival to recovery.</h2>
+    <p>From a single lobby on the 150 m Street, patients and families follow a day-lit spine past diagnosis and emergency to treatment — no searching, no dark corridors. Three wings branch from it, each one department with its own garden and daylight.</p>
+    <p>Heavy treatment sits low and accessible, surgery and critical care stack in the middle, and the inpatient wards rise over the treatment wing, facing the quiet southern gardens. A stone base, recessed ribbon glazing and timber fins keep the building calm and shaded in Erbil's sun.</p>
+    <div class="prin">
+      <div><strong>Legibility</strong><em>one spine — every department one turn away</em></div>
+      <div><strong>Separated flows</strong><em>visitors · ambulance · service · patient exit</em></div>
+      <div><strong>Nature &amp; light</strong><em>every wing opens onto a garden</em></div>
+      <div><strong>Human scale</strong><em>three floors, wards spread horizontally</em></div>
+    </div>
+  </div>
+  <div class="nums">
+    <div><b>90,000</b><span>m² site</span></div>
+    <div><b>≈ 22,500</b><span>m² floor area</span></div>
+    <div><b>≈ 150</b><span>beds incl. ICU / BMT</span></div>
+    <div><b>B + 3</b><span>floors</span></div>
+    <div><b>264</b><span>car spaces</span></div>
+    <div><b>12</b><span>ambulance bays</span></div>
+  </div>
+</div></section>
+
+<section id="views" class="band sec" style="background:var(--panel)"><div class="wrap">
+  <h2>Perspective views</h2>
+  <div class="gal">
+    <figure data-src="aerial.jpg"><img src="aerial.jpg" alt="Aerial view of the cancer center and its gardens" loading="lazy"><figcaption>Aerial view from the north-east</figcaption></figure>
+    <figure data-src="emergency.jpg"><img src="emergency.jpg" alt="Emergency entrance with ambulances" loading="lazy"><figcaption>Emergency entrance</figcaption></figure>
+    <figure data-src="garden.jpg"><img src="garden.jpg" alt="Garden facade with timber fins" loading="lazy"><figcaption>Healing garden facade</figcaption></figure>
+    <figure data-src="entrance.jpg"><img src="entrance.jpg" alt="Main entrance porch" loading="lazy"><figcaption>Main entrance porch</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="drawings" class="band sec"><div class="wrap">
+  <h2>Drawings</h2>
+  <div class="dr">
+    <figure data-src="concept.jpg"><img src="concept.jpg" alt="Concept sheet" loading="lazy"><figcaption>Concept sheet · 50 × 70</figcaption></figure>
+    <div class="two">
+      <figure data-src="sheet02.jpg"><img src="sheet02.jpg" alt="Site and floor plans sheet" loading="lazy"><figcaption>Site plan 1:500 · basement, ground and first floor 1:200</figcaption></figure>
+      <figure data-src="sheet03.jpg"><img src="sheet03.jpg" alt="Sections, elevations and views sheet" loading="lazy"><figcaption>Second floor, sections and elevations 1:200 · views</figcaption></figure>
+    </div>
+  </div>
+  <p style="color:var(--mute);font-size:14px;margin-top:18px">Open a drawing, then click it to see it at full size.</p>
+</div></section>
+
+<footer class="band"><b>The Healing Spine</b><span>Cancer Center, Erbil · Architecture Design 7 · 4th year</span><span>Muayad Salih AbduAllah · 2026</span></footer>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Image viewer"><div class="bar"><span id="lbt"></span><span><button id="lbz">Full size</button> <button id="lbx">Close</button></span></div><div class="view"><img id="lbi" alt=""></div></div>
+
+<script>
+{
+  const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbt=document.getElementById('lbt');
+  const open=f=>{lbi.src=f.dataset.src;lbi.alt=f.querySelector('img').alt;lbt.textContent=f.querySelector('figcaption').textContent;lb.classList.add('on');lb.classList.remove('zoom');document.getElementById('lbx').focus()};
+  document.querySelectorAll('figure[data-src]').forEach(f=>f.addEventListener('click',()=>open(f)));
+  const close=()=>lb.classList.remove('on');
+  document.getElementById('lbx').onclick=close;
+  const zoom=()=>lb.classList.toggle('zoom');
+  document.getElementById('lbz').onclick=zoom;lbi.onclick=zoom;
+  addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const cv=document.getElementById('c'),hero=document.getElementById('hero'),stat=document.getElementById('lstat'),bar=document.querySelector('#load i');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.localClippingEnabled=true;
+const S=new THREE.Scene();
+{const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;}
+const PAL={Grass:[0xa9b98a,1,0],Garden:[0x98ab7a,1,0],Foliage:[0x86a067,.9,0],Foliage2:[0x748f5c,.9,0],Bark:[0x6b5a48,1,0],Soil:[0x9a8a72,1,0],
+ Asphalt:[0x5f5b55,.95,0],Marking:[0xeae5da,.8,0],Kerb:[0xd9d3c7,.9,0],Paving:[0xe4ddd0,.9,0],Path_paving:[0xe8e0cf,.9,0],Stone_paving:[0xe0d8ca,.9,0],
+ Concrete:[0xd0c9bd,.9,0],Concrete_wall:[0xd8d1c5,.85,0],Render:[0xf1ece3,.8,0],Stone_ground:[0xdcc9a7,.75,0],Stone_core:[0xcfbb96,.75,0],Stone_feature:[0xd6c29e,.7,0],
+ Roof:[0xdedad2,.9,0],Fascia:[0x3a3732,.5,.3],Fin:[0xae7b45,.55,0],Timber:[0xb5834d,.55,0],Aluminium:[0x9a958e,.35,.7],Steel:[0x55524d,.4,.6],Plant_metal:[0x8a867f,.5,.5],Tyre:[0x2a2826,.9,0],Car_glass:[0x2f3a40,.1,.3]};
+function refine(x){const n=x.name||'';const p=PAL[n]||(n.startsWith('Car_')?[x.color?x.color.getHex():0xcccccc,.35,.4]:null);
+  if(n==='Glass'){const g=new THREE.MeshPhysicalMaterial({name:'Glass',color:0x9db2bc,metalness:.15,roughness:.06,transparent:true,opacity:.62,envMapIntensity:1.4,side:THREE.DoubleSide});return g}
+  if(!p)return x;return new THREE.MeshStandardMaterial({name:n,color:p[0],roughness:p[1],metalness:p[2],side:THREE.DoubleSide,envMapIntensity:.55})}
+S.fog=new THREE.Fog(0xf2ede4,820,1500);
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,-2000,4000);
+const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=Math.PI*0.49;ctl.minZoom=.35;ctl.maxZoom=9;ctl.target.set(-5,4,-6);
+S.add(new THREE.HemisphereLight(0xfff8ee,0xb9a98e,1.1));
+const sun=new THREE.DirectionalLight(0xfff1dc,2.6);sun.position.set(-120,180,140);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-170,right:170,top:170,bottom:-170,near:10,far:600});sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.3;sun.shadow.radius=4;
+S.add(sun);S.add(sun.target);
+const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),100);
+const LV=[[-0.3,'Basement −4.50'],[4.2,'Ground ±0.00'],[8.7,'First +4.50'],[13.2,'Second +9.00'],[100,'Whole building']];
+const VIEWS={ne:{dir:[1,0.82,1.08],zoom:1},sw:{dir:[-1.05,0.62,-0.9],zoom:1.15},top:{dir:[0.001,1,0.001],zoom:.55}};
+S.background=new THREE.Color(0xf2ede4);
+const CMP=new EffectComposer(R);CMP.addPass(new RenderPass(S,cam));
+const BLOOM=new UnrealBloomPass(new THREE.Vector2(512,512),0,0.55,0.82);CMP.addPass(BLOOM);CMP.addPass(new OutputPass());
+/* ===== night lighting: street lamps, porch lights, light pools ===== */
+const LAMPS=[[13.94, 7.7, -74.87], [17.81, 7.7, -73.84], [17.83, 7.7, -89.36], [21.69, 7.7, -88.33], [21.71, 7.7, -103.85], [25.57, 7.7, -102.82], [25.59, 7.7, -118.34], [29.45, 7.7, -117.31], [29.47, 7.7, -132.83], [33.34, 7.7, -131.79], [-51.64, 6.7, -110.5], [-40.05, 6.7, -107.39], [-28.46, 6.7, -104.28], [-16.86, 6.7, -101.18], [-5.27, 6.7, -98.07], [6.32, 6.7, -94.97], [33.36, 6.7, -87.72], [44.95, 6.7, -84.61], [56.55, 6.7, -81.51], [68.14, 6.7, -78.4], [-46.98, 6.7, -127.88], [-35.39, 6.7, -124.78], [-23.8, 6.7, -121.67], [-12.21, 6.7, -118.57], [-0.61, 6.7, -115.46], [10.98, 6.7, -112.35], [38.02, 6.7, -105.11], [49.61, 6.7, -102.0], [61.2, 6.7, -98.9], [72.8, 6.7, -95.79], [100.0, 6.7, -0.15], [85.0, 6.7, -0.15]];
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);
+  r.addColorStop(0,'rgba(255,236,200,1)');r.addColorStop(.25,'rgba(255,196,120,.55)');r.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=r;g.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const NIGHT=new THREE.Group();NIGHT.visible=false;S.add(NIGHT);
+const bulbM=new THREE.MeshBasicMaterial({color:0xfff1d6});
+const haloM=new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.9});
+const poolM=new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55});
+const poolG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+function lightAt(x,y,z,r,pool){const b=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),bulbM);b.position.set(x,y,z);NIGHT.add(b);
+  const h=new THREE.Sprite(haloM);h.position.set(x,y,z);h.scale.set(3.2,3.2,1);NIGHT.add(h);
+  const p=new THREE.Mesh(poolG,poolM);p.position.set(x,0.25,z);p.scale.set(pool,1,pool);NIGHT.add(p)}
+LAMPS.forEach(l=>lightAt(l[0],l[1],l[2],1,14));
+// porch downlights + garden bollards along the spine route
+[[4,3.9,-60],[10,3.9,-60],[16,3.9,-60],[7,3.9,-66],[13,3.9,-66],[46.5,3.7,-3],[46.5,3.7,4],[52,3.7,0]].forEach(l=>lightAt(l[0],l[1],l[2],1,9));
+for(let k=0;k<9;k++){lightAt(-2+Math.sin(k)*0.5,0.9,72+k*8,1,6);lightAt(10.5,0.9,72+k*8,1,6)}
+const PL=[];[[10,5,-62],[46,5,0],[4.3,4,0],[4.3,4,40],[15,7,-85],[-40,7,-95],[50,7,-95],[30,6,10]].forEach(p=>{const l=new THREE.PointLight(0xffc27a,0,46,1.5);l.position.set(...p);S.add(l);PL.push(l)});
+let H=1,frust=150;
+function size(){const w=hero.clientWidth,h=hero.clientHeight;R.setSize(w,h,false);CMP.setSize(w,h);CMP.setPixelRatio(Math.min(devicePixelRatio,2));const a=w/h;H=frust;cam.left=-H*a/2;cam.right=H*a/2;cam.top=H/2;cam.bottom=-H/2;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(hero);size();
+let anim=null;
+function fly(dir,zoom,target,dur){return new Promise(res=>{const d=new THREE.Vector3(...dir).normalize().multiplyScalar(600),t0v=ctl.target.clone(),t1v=target?new THREE.Vector3(...target):t0v.clone(),
+  from=cam.position.clone().sub(t0v),to=d,z0=cam.zoom,t0=performance.now();
+  anim=n=>{let u=Math.min(1,(n-t0)/dur);u=u<.5?4*u*u*u:1-(-2*u+2)**3/2;const tv=t0v.clone().lerp(t1v,u);ctl.target.copy(tv);
+    cam.position.copy(tv).add(from.clone().lerp(to,u));cam.zoom=z0+(zoom-z0)*u;cam.updateProjectionMatrix();if(u>=1){anim=null;res()}}})}
+function go(k){const v=VIEWS[k],d=new THREE.Vector3(...v.dir).normalize().multiplyScalar(600),t=ctl.target.clone(),from=cam.position.clone(),to=t.clone().add(d),z0=cam.zoom,z1=v.zoom,t0=performance.now();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  anim=n=>{let u=reduce?1:Math.min(1,(n-t0)/1100);u=u<.5?4*u*u*u:1-(-2*u+2)**3/2;cam.position.lerpVectors(from,to,u);cam.zoom=z0+(z1-z0)*u;cam.updateProjectionMatrix();if(u>=1)anim=null}}
+cam.position.set(...new THREE.Vector3(...VIEWS.ne.dir).normalize().multiplyScalar(600).add(ctl.target).toArray());cam.zoom=1;cam.updateProjectionMatrix();
+document.querySelectorAll('.seg button[data-v]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.seg button[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));go(b.dataset.v)}));
+const spin=document.getElementById('spin');spin.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=1.2;spin.setAttribute('aria-pressed',ctl.autoRotate)};
+const lv=document.getElementById('lv'),lvo=document.getElementById('lvo');
+lv.oninput=()=>{const [h,t]=LV[+lv.value];clip.constant=h;lvo.textContent=t};
+function b64buf(s){const bin=atob(s),n=bin.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+new GLTFLoader().load('model.glb',g=>{
+  const m=g.scene;
+  m.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(refine):refine(o.material);
+    const nm=(Array.isArray(o.material)?o.material:[o.material]).map(x=>x.name).join();
+    if(/Foliage/.test(nm)){try{let g=o.geometry.clone();g.deleteAttribute('normal');if(g.attributes.uv)g.deleteAttribute('uv');g=mergeVertices(g,0.05);g.computeVertexNormals();o.geometry=g}catch(e){}}}});
+  m.traverse(o=>{if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];
+    const nm=(o.name||'')+mats.map(x=>x.name).join();
+    const ground=/Grass|Asphalt|Paving|Path|Kerb|Marking|Soil|Garden|Stone_paving|Concrete$/.test(nm);
+    o.receiveShadow=true;o.castShadow=!/Grass|Asphalt|Marking|Path_paving|Paving|Kerb/.test(nm);
+    mats.forEach(x=>{x.side=THREE.DoubleSide;if(!ground)x.clippingPlanes=[clip];x.clipShadows=true;})}});
+  S.add(m);stat.textContent='Model ready';bar.parentNode.style.opacity=0;MODEL=m;prepModes(m);
+  const en=document.getElementById('enter');document.getElementById('spbar').style.width='100%';en.disabled=false;en.textContent='Enter the building  →';
+},e=>{if(e.total){const p=e.loaded/e.total;bar.style.width=(p*100).toFixed(0)+'%';const sb=document.getElementById('spbar');if(sb)sb.style.width=(35+p*65).toFixed(0)+'%';stat.textContent='Loading model… '+Math.round(p*100)+'%'}},()=>{stat.textContent='The 3D model could not load here — see the views and drawings below.'});
+/* ===== intro: doors open, fly down to the main entrance, then step back ===== */
+const ENT=[10.3,2.5,-56];const DEF=[-5,4,-6];
+cam.position.set(0,600,0.6).add(new THREE.Vector3(...DEF));ctl.target.set(...DEF);cam.zoom=.42;cam.updateProjectionMatrix();ctl.enabled=false;
+document.getElementById('spbar').style.width='35%';
+async function enterSite(){const sp=document.getElementById('splash'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sp.classList.add('open');document.body.classList.remove('intro');
+  setTimeout(()=>sp.classList.add('gone'),1700);
+  if(reduce){await fly(VIEWS.ne.dir,1,DEF,10);ctl.enabled=true;return}
+  setSun(17.2);
+  await fly([0.25,1,0.45],.6,DEF,1400);
+  await fly([0.35,0.42,-1],3.6,ENT,2600);          // swoop down to the main entrance (north side)
+  await new Promise(r=>setTimeout(r,700));
+  await fly([0.15,0.3,-1],6.0,[ENT[0],2.2,ENT[2]+14],1500);   // pass under the porch, into the lobby
+  await fly(VIEWS.ne.dir,1,DEF,2400);                // step back to the whole building
+  sunr.value=15;setSun(15);ctl.enabled=true}
+document.getElementById('enter').onclick=enterSite;
+
+
+/* ===== the healing spine ribbon + patient journey (world coords: x = E-71130, z = -(N-6590)) ===== */
+let MODEL=null;
+const hemi=S.children.find(o=>o.isHemisphereLight);
+const W2=(e,n,y=0.35)=>new THREE.Vector3(e-71130,y,-(n-6590));
+const spineMat=new THREE.MeshStandardMaterial({color:0xa8763e,emissive:0xd08a3c,emissiveIntensity:0,roughness:.4,transparent:true,opacity:0});
+const spine=new THREE.Mesh(new THREE.BoxGeometry(5.6,0.6,68),spineMat);spine.position.set(4.3,0.45,0);S.add(spine);
+const path=new THREE.CatmullRomCurve3([W2(71140.3,6672,0.6),W2(71140.3,6646,0.6),W2(71136,6632,0.6),W2(71134.3,6620,0.6),W2(71134.3,6590,0.6),W2(71134.3,6560,0.6),W2(71134.3,6522,0.6),W2(71130,6495,0.6),W2(71118,6470,0.6)],false,'catmullrom',0.3);
+const tubeG=new THREE.TubeGeometry(path,400,0.7,10,false);
+const tubeM=new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffa94d,emissiveIntensity:1.6,roughness:.3});
+const tube=new THREE.Mesh(tubeG,tubeM);tube.geometry.setDrawRange(0,0);tube.renderOrder=5;S.add(tube);
+const dot=new THREE.Mesh(new THREE.SphereGeometry(1.7,24,16),new THREE.MeshStandardMaterial({color:0xfff2dd,emissive:0xffb35c,emissiveIntensity:2.2}));dot.visible=false;S.add(dot);
+const glow=new THREE.PointLight(0xffb35c,0,40,1.6);dot.add(glow);
+function journey(u){const n=tubeG.index.count;tube.geometry.setDrawRange(0,Math.floor(n*u/6)*6);dot.visible=u>0&&u<1.001;dot.position.copy(path.getPointAt(Math.min(u,1))).y+=1.2;glow.intensity=dot.visible?40:0}
+/* ===== sun study for Erbil (36.19 N, 44.01 E) ===== */
+const sunr=document.getElementById('sunr'),suno=document.getElementById('suno'),season=document.getElementById('season');
+function sunDir(day,hr){const lat=36.19*Math.PI/180,dec=23.44*Math.PI/180*Math.sin(2*Math.PI*(284+day)/365),ha=(hr-12)*15*Math.PI/180;
+  const el=Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(ha));
+  let az=Math.acos(Math.max(-1,Math.min(1,(Math.sin(dec)-Math.sin(el)*Math.sin(lat))/(Math.cos(el)*Math.cos(lat)))));if(ha>0)az=2*Math.PI-az;
+  return {el,az,v:new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el))}}
+let GLASS=[];
+function setSun(hr){const hh=Math.floor(hr),mm=Math.round((hr-hh)*60);suno.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+  const d=sunDir(+season.value,hr-0.25),el=d.el*180/Math.PI;
+  sun.position.copy(d.v.clone().multiplyScalar(300));sun.target.position.set(0,0,0);
+  const day=Math.max(0,Math.min(1,(el+2)/12)),gold=Math.max(0,1-Math.abs(el-6)/10);
+  sun.intensity=2.8*day;sun.color.setHSL(0.08,0.9*gold+0.1,0.55+0.4*(1-gold));
+  hemi.intensity=0.25+1.1*day;hemi.color.setHSL(0.1-0.45*(1-day)*0.5,0.5,0.55+0.35*day);
+  const night=el<-1,dusk=Math.max(0,Math.min(1,(3-el)/7));hero.classList.toggle('night',night);
+  const bg=new THREE.Color(0xf2ede4).lerp(new THREE.Color(0x0d1220),Math.pow(dusk,1.3));S.background.copy(bg);S.fog.color.copy(bg);
+  NIGHT.visible=dusk>0.35;haloM.opacity=poolM.opacity=Math.max(0,(dusk-.35)/.65)*.9;PL.forEach(l=>l.intensity=Math.max(0,(dusk-.35)/.65)*900);
+  BLOOM.strength=0.95*Math.max(0,(dusk-.3)/.7);BLOOM.threshold=0.82-0.25*dusk;R.toneMappingExposure=1.05-0.15*dusk;
+  GLASS.forEach(m=>{m.emissive.setHex(0xffc472);m.emissiveIntensity=night?1.25:Math.max(0,(4-el)/8)})}
+sunr.oninput=()=>setSun(+sunr.value);season.onchange=()=>setSun(+sunr.value);
+/* ===== realistic / white model ===== */
+let ORIG=new Map(),EDGES=[];
+const white=new THREE.MeshStandardMaterial({color:0xf7f4ee,roughness:.9,side:THREE.DoubleSide});
+const whiteG=new THREE.MeshStandardMaterial({color:0xe9e4da,roughness:1,side:THREE.DoubleSide});
+const whiteGl=new THREE.MeshStandardMaterial({color:0xd8dde0,roughness:.3,transparent:true,opacity:.6,side:THREE.DoubleSide});
+const edgeM=new THREE.LineBasicMaterial({color:0x6f6455,transparent:true,opacity:.55});
+function prepModes(m){m.traverse(o=>{if(!o.isMesh)return;ORIG.set(o,o.material);
+  const nm=(Array.isArray(o.material)?o.material:[o.material]).map(x=>x.name).join();
+  (Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(x.name==='Glass')GLASS.push(x)});
+  if(/Render|Stone|Fascia|Roof|Concrete_wall|Timber|Fin|Aluminium|Steel/.test(nm)){const e=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,35),edgeM);e.visible=false;o.add(e);EDGES.push(e)}});
+  [white,whiteG,whiteGl].forEach(x=>{x.clippingPlanes=[clip]});setSun(+sunr.value)}
+function setMode(k){document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===k));
+  ORIG.forEach((mat,o)=>{if(k==='real'){o.material=mat;return}
+    const nm=(Array.isArray(mat)?mat:[mat]).map(x=>x.name).join();
+    o.visible=!/Car|Tyre|Foliage|Bark/.test(nm)||k==='real';
+    o.material=/Glass/.test(nm)?whiteGl:/Grass|Asphalt|Paving|Path|Kerb|Marking|Soil|Garden|Stone_paving/.test(nm)?whiteG:white});
+  if(k==='real')ORIG.forEach((m_,o)=>o.visible=true);
+  EDGES.forEach(e=>e.visible=k==='white')}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+/* ===== the story (timed chapters) ===== */
+const cap=document.getElementById('cap'),capn=document.getElementById('capn'),capt=document.getElementById('capt'),capp=document.getElementById('capp'),capbar=document.getElementById('capbar');
+const CH=[
+ {t:'The site',p:'90,000 m² on the 150 m Street, Erbil. The noisy north edge takes the arrival and parking; the quiet south becomes healing gardens.',v:'top',d:6000,on:u=>{clip.constant=-6}},
+ {t:'It rises from the ground',p:'A low, horizontal building — basement, ground and two floors, never a tower.',v:'ne',d:6500,on:u=>{clip.constant=-5+23*u}},
+ {t:'One healing spine',p:'A single day-lit route ties every department together, from the lobby to the garden.',v:'ne',d:6000,mode:'white',on:u=>{spineMat.opacity=Math.min(1,u*3);spineMat.emissiveIntensity=0.6+0.5*Math.sin(u*12)}},
+ {t:'A patient’s journey',p:'Arrive under the porch, check in once, walk the spine past diagnosis and emergency to treatment — and out into the garden.',v:'ne',d:9000,mode:'white',on:u=>{journey(u)}},
+ {t:'Light through the day',p:'Sun study for Erbil on 22 November: stone base, recessed glass and timber fins tame the low winter sun.',v:'sw',d:9000,mode:'real',on:u=>{journey(0);spineMat.opacity=0;sunr.value=7+11*u;setSun(+sunr.value)}},
+ {t:'At night, a lantern of care',p:'The wards and the spine glow softly over the gardens — a calm landmark on the edge of the city.',v:'ne',d:7000,on:u=>{sunr.value=18+2.5*Math.min(1,u*2);setSun(+sunr.value)}}];
+let st=null;
+function story(){if(st){endStory();return}
+  st={i:-1,t0:0};hero.classList.add('story');document.getElementById('story').textContent='■ Stop the story';ctl.autoRotate=false;next(performance.now())}
+function next(n){st.i++;if(st.i>=CH.length){endStory();return}const c=CH[st.i];st.t0=n;
+  capn.textContent=(st.i+1)+' / '+CH.length;capt.textContent=c.t;capp.textContent=c.p;cap.classList.add('on');
+  if(c.mode)setMode(c.mode);go(c.v)}
+function endStory(){st=null;cap.classList.remove('on');hero.classList.remove('story');document.getElementById('story').textContent='▶ Play the story';
+  clip.constant=LV[+lv.value][0];journey(0);spineMat.opacity=0;setMode('real');sunr.value=15;setSun(15);go('ne')}
+document.getElementById('story').onclick=story;
+R.setAnimationLoop(n=>{if(anim)anim(n);
+  if(st&&MODEL){const c=CH[st.i],u=Math.min(1,(n-st.t0)/c.d);c.on(u);capbar.style.width=(u*100)+'%';if(u>=1)next(n)}
+  ctl.update();CMP.render()});
+</script>
+</body>
+</html>
