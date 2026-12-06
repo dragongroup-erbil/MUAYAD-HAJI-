@@ -88,7 +88,7 @@ main{margin-left:84px}
 .film figcaption span{opacity:.6;font:500 10px Inter;letter-spacing:.18em;text-transform:uppercase;align-self:center}
 @media(min-width:1100px){.film{grid-auto-columns:minmax(44%,1fr)}}
 /* ---------- 3D ---------- */
-.three{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.three{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
 .btn{display:inline-flex;align-items:center;gap:12px;font:500 12px Inter;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;padding:15px 22px;border:1px solid currentColor;margin:0 10px 10px 0;transition:.2s}
 .btn.fill{background:var(--c);color:var(--d)}
 .btn:hover{transform:translateY(-2px)}
@@ -267,10 +267,10 @@ footer i{font-family:Fraunces,serif}
 <section id="model" class="ch">
   <div class="head reveal"><div class="num">08</div><div><h2>The 3D model</h2><p>Walk around the building, cut it by floor or with a live section, change the sun and play the story.</p></div></div>
   <div class="three">
-    <figure class="reveal" style="margin:0"><img src="img/model.png" alt="3D model of the building on its site" loading="lazy" style="border:1px solid var(--lineD)"></figure>
+    <div class="reveal" style="position:relative;border:1px solid var(--lineD);background:var(--d)"><iframe src="model.html" title="Interactive 3D model" loading="lazy" allow="fullscreen" style="display:block;width:100%;height:min(78vh,760px);border:0"></iframe></div>
     <div class="reveal">
       <p class="lead">Interactive model of the final design on the final site, with the exploded floors.</p>
-      <a class="btn" href="model.html" style="background:var(--d);color:var(--c);border-color:var(--d)">Open the 3D model →</a><br>
+      <a class="btn" href="model.html" style="background:var(--d);color:var(--c);border-color:var(--d)">Open full screen →</a><br>
       <a class="btn" href="model_sketchup.dae" download>⬇ SketchUp (.dae)</a>
       <a class="btn" href="model.glb" download>⬇ glTF (.glb)</a>
       <p class="note">Final sheets: <a href="sheet01.jpg" data-lb="sheet01.jpg" data-t="Final sheet 01">sheet 01</a> · <a href="sheet02.jpg" data-lb="sheet02.jpg" data-t="Final sheet 02">sheet 02</a> (400 × 100 cm)</p>
