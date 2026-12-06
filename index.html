@@ -46,6 +46,13 @@ main{margin-left:84px}
 #v3 .seg button,#rot{background:none;border:0;color:var(--c);font:500 10px Inter;letter-spacing:.16em;text-transform:uppercase;padding:9px 11px;cursor:pointer;opacity:.6}
 #v3 .seg button.on{opacity:1;background:var(--c);color:var(--d)}
 #rot,#nt{border:1px solid rgba(243,238,229,.35);background:rgba(27,38,46,.55);font-size:15px;padding:5px 11px}#rot.on,#nt.on{opacity:1}#nt{border:1px solid rgba(243,238,229,.35);background:rgba(27,38,46,.55);color:var(--c);font:500 10px Inter;letter-spacing:.16em;padding:5px 11px;cursor:pointer;opacity:.7}#nt.on{background:var(--c);color:var(--d)}
+#tour{border:1px solid var(--c);background:var(--c);color:var(--d);font:600 10px Inter;letter-spacing:.16em;padding:5px 12px;cursor:pointer}
+#tcap{position:absolute;left:16px;right:16px;bottom:54px;max-width:420px;color:var(--c);opacity:0;transform:translateY(10px);transition:.7s;pointer-events:none;z-index:4}
+#tcap.on{opacity:1;transform:none}
+#tcap small{display:block;font:500 10px Inter;letter-spacing:.24em;opacity:.7}
+#tcap b{display:block;font:300 clamp(26px,3.4vw,40px)/1.05 Fraunces,serif;margin:6px 0 8px;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+#tcap span{font-size:14px;line-height:1.5;opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+#tcap i{display:block;height:1px;background:var(--c);width:0;margin-top:12px}
 #v3 .cap{left:16px;right:auto}
 /* ---------- chapters ---------- */
 .ch{padding:clamp(56px,8vw,120px) clamp(22px,6vw,90px);border-bottom:1px solid var(--lineD)}
@@ -130,7 +137,6 @@ footer i{font-family:Fraunces,serif}
 }
 @media(max-width:520px){.rail nav a:nth-child(n+5){display:none}}
 </style>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
@@ -167,9 +173,9 @@ footer i{font-family:Fraunces,serif}
     <div class="ui">
       <div class="seg"><button data-v="axo" class="on">Axo</button><button data-v="top">Plan</button><button data-v="garden">Gardens</button><button data-v="street">Street</button></div>
       <div class="seg"><button data-f="0">B</button><button data-f="1">G</button><button data-f="2">1F</button><button data-f="3">2F</button><button data-f="4" class="on">All</button></div>
-      <button id="rot" class="on" title="Turn">⟳</button><button id="nt" title="Night">☾ Night</button>
+      <button id="rot" class="on" title="Turn">⟳</button><button id="nt" title="Night">☾ Night</button><button id="tour" title="Tour">▶ Tour</button>
     </div>
-    <span class="cap">Live 3D model · choose a floor to see its plan inside the building</span>
+    <span class="cap">Live 3D model · choose a floor to see its plan inside the building</span><div id="tcap"><small id="tn"></small><b id="tt"></b><span id="tp"></span><i id="tbar"></i></div>
   </div>
 </header>
 
@@ -286,17 +292,13 @@ footer i{font-family:Fraunces,serif}
 
 <!-- 08 MODEL -->
 <section id="model" class="ch dark">
-  <div class="head reveal"><div class="num">08</div><div><h2>Put the building on your desk</h2><p>Augmented reality — open this page on a phone, tap <b>View in your space</b> and place the cancer center on the table in front of you, at model scale.</p></div></div>
+  <div class="head reveal"><div class="num">08</div><div><h2>Model &amp; files</h2><p>The final 3D model with its exploded floors, and every file of the submission.</p></div></div>
   <div class="three">
-    <div class="reveal" style="border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 30%,#33495a,#1b262e)">
-      <model-viewer src="ar.glb" ar ar-modes="scene-viewer webxr quick-look" ar-scale="auto" camera-controls auto-rotate rotation-per-second="12deg" shadow-intensity="1" exposure="1.05" environment-image="neutral" camera-orbit="35deg 60deg auto" scale="0.004 0.004 0.004" style="width:100%;height:min(70vh,640px);background:transparent" alt="The Healing Spine — AR model">
-        <button slot="ar-button" class="btn fill" style="position:absolute;left:16px;bottom:16px;margin:0">◎ View in your space</button>
-      </model-viewer>
-    </div>
+    <figure class="reveal" style="margin:0;cursor:zoom-in" data-lb="img/model.png" data-t="3D model with exploded floors"><img src="img/model.png" alt="3D model with exploded floors" loading="lazy" style="border:1px solid var(--line)"></figure>
     <div class="reveal">
-      <p class="lead">Scan, tap, place. The whole hospital at about 1:250 on any surface — walk around it with the phone.</p>
+      <p class="lead">Press ▶ Tour on the live model at the top for a cinematic flight through the project.</p>
       <table class="spec" style="color:var(--c)">
-        <tr><td>AR</td><td>Android (Scene Viewer) and iPhone (Quick Look) — no app needed</td></tr>
+        
         <tr><td>Live model</td><td>At the top of this page — floors, plans with furniture, night mode and traffic</td></tr>
         <tr><td>Files</td><td><a href="model_sketchup.dae" download>SketchUp (.dae)</a> · <a href="model.glb" download>glTF (.glb)</a> · <a href="sheet01.jpg" data-lb="sheet01.jpg" data-t="Final sheet 01">sheet 01</a> · <a href="sheet02.jpg" data-lb="sheet02.jpg" data-t="Final sheet 02">sheet 02</a></td></tr>
       </table>
@@ -390,7 +392,7 @@ new GLTFLoader().load('model.glb',g=>{
     if(/^Mass_/.test(n))o.userData.mass=1;
     if(/Grass|Stone_paving|Paving|Asphalt|Kerb|Water|Foliage|Bark/.test(n))o.userData.site=1;
     PARTS.push(o)});
-  S.add(m);const ld=document.getElementById('ld');ld.style.opacity=0;setTimeout(()=>ld.remove(),900);
+  S.add(m);setTimeout(()=>window.__tourStart&&window.__tourStart(),1200);const ld=document.getElementById('ld');ld.style.opacity=0;setTimeout(()=>ld.remove(),900);
 },e=>{if(e.total)document.getElementById('ldb').style.width=(e.loaded/e.total*100)+'%'},()=>{box.style.background='url(aerial.jpg) center/cover';document.getElementById('ld').remove()});
 document.querySelectorAll('#v3 [data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#v3 [data-v]').forEach(x=>x.classList.toggle('on',x===b));go(b.dataset.v)});
 document.querySelectorAll('#v3 [data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#v3 [data-f]').forEach(x=>x.classList.toggle('on',x===b));setFloor(+b.dataset.f);if(+b.dataset.f<4){ctl.autoRotate=false;rot.classList.remove('on');go('plan3')}});
@@ -444,10 +446,34 @@ function traffic(){const dt=Math.min(clk.getDelta(),.05),T=clk.elapsedTime;
   run.u=(run.u+dt*0.018)%1;{const p=curve.getPointAt(run.u),tg=curve.getTangentAt(run.u);run.g.position.set(p.x,0,p.z);run.g.rotation.y=Math.atan2(-tg.z,tg.x)}
   AMBS.forEach((a,i)=>{const f=a.userData.flash;if(!f)return;const k=Math.floor(T*6+i)%2;f[0].visible=!!k;f[1].visible=!k;if(a.userData.pl){a.userData.pl.intensity=NIGHT?(k?14:0):0;a.userData.pl.color.set(k?0xff2020:0x2050ff)}})}
 
-const rot=document.getElementById('rot');rot.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;rot.classList.toggle('on',ctl.autoRotate)};
+const rot=document.getElementById('rot');
+/* ================= CINEMATIC TOUR ================= */
+const SHOTS=[
+ {n:'01',t:'The Healing Spine',p:'A cancer center for Erbil on the 150 m Street — 9 hectares of healing gardens.',pos:[420,380,420],tg:[0,0,0],f:4,ms:6000},
+ {n:'02',t:'Arrival',p:'One main entrance from the north: drop-off, water feature and a covered porch.',pos:[60,26,-150],tg:[10,4,-60],f:4,ms:6000},
+ {n:'03',t:'The spine',p:'A daylit hospital street links every department — one turn from the lobby.',pos:[-20,140,40],tg:[4,0,0],f:4,ms:6000},
+ {n:'04',t:'Ground floor',p:'Outpatient, diagnosis, emergency and treatment — all at ground level.',pos:[110,170,150],tg:[0,0,-5],f:1,ms:6500},
+ {n:'05',t:'First floor',p:'Operation unit, ICU, CSSD, bone-marrow transplant and administration.',pos:[-120,170,140],tg:[0,4,-5],f:2,ms:6500},
+ {n:'06',t:'The wards',p:'Children, women and men wards rise over the treatment wing, facing the gardens.',pos:[40,160,-170],tg:[0,9,-10],f:3,ms:6500},
+ {n:'07',t:'Emergency',p:'A separate ambulance road and porch on the east — never crossing the visitors.',pos:[150,30,40],tg:[60,3,8],f:4,ms:6000},
+ {n:'08',t:'Healing gardens',p:'The quiet south: 3 m paths, olive and palm trees and a circular healing garden.',pos:[-120,60,-300],tg:[0,0,-60],f:4,ms:6500},
+ {n:'09',t:'By night',p:'Warm interiors, soft lamps and the ambulances that never sleep.',pos:[300,180,300],tg:[0,0,0],f:4,ms:8000,night:true}];
+let TOUR=null;const tcap=document.getElementById('tcap'),tbtn=document.getElementById('tour');
+function shot(i){const s=SHOTS[i];tgtP=new THREE.Vector3(...s.pos);tgtT=new THREE.Vector3(...s.tg);setFloor(s.f);
+  document.querySelectorAll('#v3 [data-f]').forEach(x=>x.classList.toggle('on',+x.dataset.f===s.f));
+  if(!!s.night!==NIGHT)setNight(!!s.night);
+  tcap.classList.remove('on');setTimeout(()=>{tn.textContent=s.n+' / 09';tt.textContent=s.t;tp.textContent=s.p;tcap.classList.add('on');const b=document.getElementById('tbar');b.style.transition='none';b.style.width='0';requestAnimationFrame(()=>{b.style.transition='width '+s.ms+'ms linear';b.style.width='100%'})},500)}
+function startTour(){stopTour(false);ctl.autoRotate=false;rot.classList.remove('on');let i=0;tbtn.textContent='■ Stop';shot(0);
+  TOUR=setInterval(()=>{i++;if(i>=SHOTS.length){stopTour(true);return}shot(i)},0);clearInterval(TOUR);
+  const step=()=>{TOUR=setTimeout(()=>{i++;if(i>=SHOTS.length){stopTour(true);return}shot(i);step()},SHOTS[i].ms)};step()}
+function stopTour(reset){clearTimeout(TOUR);TOUR=null;tbtn.textContent='▶ Tour';tcap.classList.remove('on');if(reset){setNight(false);setFloor(4);document.querySelectorAll('#v3 [data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f==='4'));ctl.autoRotate=true;rot.classList.add('on');go('axo')}}
+tbtn.onclick=()=>TOUR?stopTour(true):startTour();
+cv.addEventListener('pointerdown',()=>{if(TOUR)stopTour(false)});
+window.__tourStart=startTour;
+rot.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;rot.classList.toggle('on',ctl.autoRotate)};
 cv.addEventListener('pointerdown',()=>{tgtP=null});
 (function loop(){requestAnimationFrame(loop);
-  if(tgtP){cam.position.lerp(tgtP,.06);ctl.target.lerp(tgtT,.06);if(cam.position.distanceTo(tgtP)<1)tgtP=null}
+  if(tgtP){cam.position.lerp(tgtP,.025);ctl.target.lerp(tgtT,.03);if(cam.position.distanceTo(tgtP)<0.5)tgtP=null}
   traffic();ctl.update();if(NIGHT)comp.render();else R.render(S,cam)})();
 </script>
 </body>
