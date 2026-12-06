@@ -46,6 +46,7 @@ main{margin-left:84px}
 #v3 .seg button,#rot{background:none;border:0;color:var(--c);font:500 10px Inter;letter-spacing:.16em;text-transform:uppercase;padding:9px 11px;cursor:pointer;opacity:.6}
 #v3 .seg button.on{opacity:1;background:var(--c);color:var(--d)}
 #rot,#nt{border:1px solid rgba(243,238,229,.35);background:rgba(27,38,46,.55);font-size:15px;padding:5px 11px}#rot.on,#nt.on{opacity:1}#nt{border:1px solid rgba(243,238,229,.35);background:rgba(27,38,46,.55);color:var(--c);font:500 10px Inter;letter-spacing:.16em;padding:5px 11px;cursor:pointer;opacity:.7}#nt.on{background:var(--c);color:var(--d)}
+#v3 .xb{border:1px solid rgba(243,238,229,.35);background:rgba(27,38,46,.55);color:var(--c);font:500 10px Inter;letter-spacing:.16em;padding:5px 11px;cursor:pointer;opacity:.75}#v3 .xb.on{background:var(--c);color:var(--d);opacity:1}
 #tour{border:1px solid var(--c);background:var(--c);color:var(--d);font:600 10px Inter;letter-spacing:.16em;padding:5px 12px;cursor:pointer}
 #tcap{position:absolute;left:16px;right:16px;bottom:54px;max-width:420px;color:var(--c);opacity:0;transform:translateY(10px);transition:.7s;pointer-events:none;z-index:4}
 #tcap.on{opacity:1;transform:none}
@@ -173,7 +174,7 @@ footer i{font-family:Fraunces,serif}
     <div class="ui">
       <div class="seg"><button data-v="axo" class="on">Axo</button><button data-v="top">Plan</button><button data-v="garden">Gardens</button><button data-v="street">Street</button></div>
       <div class="seg"><button data-f="0">B</button><button data-f="1">G</button><button data-f="2">1F</button><button data-f="3">2F</button><button data-f="4" class="on">All</button></div>
-      <button id="rot" class="on" title="Turn">⟳</button><button id="nt" title="Night">☾ Night</button><button id="tour" title="Tour">▶ Tour</button>
+      <button id="rot" class="on" title="Turn">⟳</button><button id="nt" title="Night">☾ Night</button><button id="tour" title="Tour">▶ Tour</button><button id="exp" class="xb">⇕ Explode</button><button id="xr" class="xb">◐ X-ray</button>
     </div>
     <span class="cap">Live 3D model · choose a floor to see its plan inside the building</span><div id="tcap"><small id="tn"></small><b id="tt"></b><span id="tp"></span><i id="tbar"></i></div>
   </div>
@@ -371,7 +372,7 @@ const sun=new THREE.DirectionalLight(0xfff1dc,2.4);sun.position.set(-180,240,140
 Object.assign(sun.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:900});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;S.add(sun);
 const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),100);
 const FL=[-0.3,4.2,8.7,13.2,100];const PARTS=[];const KEY=['B','G','1','2'];
-function setFloor(f){clip.constant=f<4?FL[f]-1.9:100;PARTS.forEach(o=>{if(o.userData.plan)o.visible=f<4&&o.userData.plan===KEY[f];else if(o.userData.mass)o.visible=f===4;else if(o.userData.site)o.visible=f!==0})}
+function setFloor(f){if(f<4&&typeof MODE!=='undefined'&&MODE!=='normal'){MODE='x';setMode('x',true);MODE='normal'}clip.constant=f<4?FL[f]-1.9:100;PARTS.forEach(o=>{if(o.userData.plan)o.visible=f<4&&o.userData.plan===KEY[f];else if(o.userData.mass)o.visible=f===4;else if(o.userData.site)o.visible=f!==0})}
 const V={plan3:[[110,190,150],[0,0,-5]],axo:[[230,190,260],[0,0,0]],top:[[1,620,1],[0,0,0]],garden:[[-150,60,-230],[0,6,-20]],street:[[120,14,260],[5,8,40]]};
 let tgtP=null,tgtT=null;
 function go(k){const [p,t]=V[k];tgtP=new THREE.Vector3(...p);tgtT=new THREE.Vector3(...t)}
@@ -447,6 +448,24 @@ function traffic(){const dt=Math.min(clk.getDelta(),.05),T=clk.elapsedTime;
   AMBS.forEach((a,i)=>{const f=a.userData.flash;if(!f)return;const k=Math.floor(T*6+i)%2;f[0].visible=!!k;f[1].visible=!k;if(a.userData.pl){a.userData.pl.intensity=NIGHT?(k?14:0):0;a.userData.pl.color.set(k?0xff2020:0x2050ff)}})}
 
 const rot=document.getElementById('rot');
+/* ================= EXPLODE + X-RAY ================= */
+let MODE='normal';const EXO={B:6,G:16,'1':26,'2':36};
+const expB=document.getElementById('exp'),xrB=document.getElementById('xr');
+function setMode(m,quiet){MODE=MODE===m?'normal':m;expB.classList.toggle('on',MODE==='explode');xrB.classList.toggle('on',MODE==='xray');
+  if(TOUR&&!quiet)stopTour(false);
+  document.querySelectorAll('#v3 [data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f==='4'));clip.constant=100;
+  PARTS.forEach(o=>{const u=o.userData,mt=o.material;
+    if(!u.base)u.base={op:mt.opacity,tr:mt.transparent,dw:mt.depthWrite};
+    if(u.plan){o.visible=MODE!=='normal';u.ty=MODE==='explode'?EXO[u.plan]:0}
+    else if(u.site){o.visible=true}
+    else{ if(MODE==='explode'){o.visible=false}
+      else if(MODE==='xray'){o.visible=true;mt.transparent=true;mt.opacity=0.14;mt.depthWrite=false}
+      else{o.visible=true;mt.transparent=u.base.tr;mt.opacity=u.base.op;mt.depthWrite=u.base.dw}}});
+  ctl.autoRotate=MODE!=='normal'||rot.classList.contains('on');
+  if(MODE==='explode'){tgtP=new THREE.Vector3(230,170,250);tgtT=new THREE.Vector3(0,20,0)}else if(MODE==='xray'){go('axo')}else{go('axo')}}
+expB.onclick=()=>setMode('explode');xrB.onclick=()=>setMode('xray');
+function explodeTick(){PARTS.forEach(o=>{if(o.userData.plan){const t=o.userData.ty||0;o.position.y+=(t-o.position.y)*0.06}})}
+
 /* ================= CINEMATIC TOUR ================= */
 const SHOTS=[
  {n:'01',t:'The Healing Spine',p:'A cancer center for Erbil on the 150 m Street — 9 hectares of healing gardens.',pos:[420,380,420],tg:[0,0,0],f:4,ms:6000},
@@ -457,16 +476,17 @@ const SHOTS=[
  {n:'06',t:'The wards',p:'Children, women and men wards rise over the treatment wing, facing the gardens.',pos:[40,160,-170],tg:[0,9,-10],f:3,ms:6500},
  {n:'07',t:'Emergency',p:'A separate ambulance road and porch on the east — never crossing the visitors.',pos:[150,30,40],tg:[60,3,8],f:4,ms:6000},
  {n:'08',t:'Healing gardens',p:'The quiet south: 3 m paths, olive and palm trees and a circular healing garden.',pos:[-120,60,-300],tg:[0,0,-60],f:4,ms:6500},
- {n:'09',t:'By night',p:'Warm interiors, soft lamps and the ambulances that never sleep.',pos:[300,180,300],tg:[0,0,0],f:4,ms:8000,night:true}];
+ {n:'09',t:'Exploded',p:'Every floor lifted apart — walls, rooms and furniture of the whole hospital.',pos:[230,170,250],tg:[0,20,0],f:4,ms:7000,ex:true},
+ {n:'10',t:'By night',p:'Warm interiors, soft lamps and the ambulances that never sleep.',pos:[300,180,300],tg:[0,0,0],f:4,ms:8000,night:true}];
 let TOUR=null;const tcap=document.getElementById('tcap'),tbtn=document.getElementById('tour');
-function shot(i){const s=SHOTS[i];tgtP=new THREE.Vector3(...s.pos);tgtT=new THREE.Vector3(...s.tg);setFloor(s.f);
+function shot(i){const s=SHOTS[i];if(s.ex&&MODE!=='explode'){setMode('explode',true)}else if(!s.ex&&MODE==='explode'){setMode('explode',true)}tgtP=new THREE.Vector3(...s.pos);tgtT=new THREE.Vector3(...s.tg);setFloor(s.f);
   document.querySelectorAll('#v3 [data-f]').forEach(x=>x.classList.toggle('on',+x.dataset.f===s.f));
   if(!!s.night!==NIGHT)setNight(!!s.night);
-  tcap.classList.remove('on');setTimeout(()=>{tn.textContent=s.n+' / 09';tt.textContent=s.t;tp.textContent=s.p;tcap.classList.add('on');const b=document.getElementById('tbar');b.style.transition='none';b.style.width='0';requestAnimationFrame(()=>{b.style.transition='width '+s.ms+'ms linear';b.style.width='100%'})},500)}
+  tcap.classList.remove('on');setTimeout(()=>{tn.textContent=s.n+' / 10';tt.textContent=s.t;tp.textContent=s.p;tcap.classList.add('on');const b=document.getElementById('tbar');b.style.transition='none';b.style.width='0';requestAnimationFrame(()=>{b.style.transition='width '+s.ms+'ms linear';b.style.width='100%'})},500)}
 function startTour(){stopTour(false);ctl.autoRotate=false;rot.classList.remove('on');let i=0;tbtn.textContent='■ Stop';shot(0);
   TOUR=setInterval(()=>{i++;if(i>=SHOTS.length){stopTour(true);return}shot(i)},0);clearInterval(TOUR);
   const step=()=>{TOUR=setTimeout(()=>{i++;if(i>=SHOTS.length){stopTour(true);return}shot(i);step()},SHOTS[i].ms)};step()}
-function stopTour(reset){clearTimeout(TOUR);TOUR=null;tbtn.textContent='▶ Tour';tcap.classList.remove('on');if(reset){setNight(false);setFloor(4);document.querySelectorAll('#v3 [data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f==='4'));ctl.autoRotate=true;rot.classList.add('on');go('axo')}}
+function stopTour(reset){clearTimeout(TOUR);TOUR=null;tbtn.textContent='▶ Tour';tcap.classList.remove('on');if(reset){if(MODE!=='normal')setMode(MODE,true);setNight(false);setFloor(4);document.querySelectorAll('#v3 [data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f==='4'));ctl.autoRotate=true;rot.classList.add('on');go('axo')}}
 tbtn.onclick=()=>TOUR?stopTour(true):startTour();
 cv.addEventListener('pointerdown',()=>{if(TOUR)stopTour(false)});
 window.__tourStart=startTour;
@@ -474,7 +494,7 @@ rot.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;rot.classList.toggle('on',ctl.au
 cv.addEventListener('pointerdown',()=>{tgtP=null});
 (function loop(){requestAnimationFrame(loop);
   if(tgtP){cam.position.lerp(tgtP,.025);ctl.target.lerp(tgtT,.03);if(cam.position.distanceTo(tgtP)<0.5)tgtP=null}
-  traffic();ctl.update();if(NIGHT)comp.render();else R.render(S,cam)})();
+  traffic();explodeTick();ctl.update();if(NIGHT)comp.render();else R.render(S,cam)})();
 </script>
 </body>
 </html>
