@@ -376,7 +376,7 @@ new GLTFLoader().load('model.glb',g=>{
     else{mt.roughness=Math.max(mt.roughness,.75);mt.metalness=0}
     if(/Foliage/.test(n)){mt.flatShading=false}});
   m.traverse(o=>{if(!o.isMesh)return;const n=o.material.name||'';
-    const pm=n.match(/^Plan(?:Wall|Glass|Line|Floor)_([BG12])/);if(pm){o.userData.plan=pm[1];o.visible=false;o.material.clippingPlanes=[];o.castShadow=/Wall/.test(n);if(/Glass/.test(n)){o.material.transparent=true;o.material.opacity=.5}}
+    const pm=n.match(/^Plan(?:Wall|Glass|Line|Floor|Furn|Plant|Door)_([BG12])/);if(pm){o.userData.plan=pm[1];o.visible=false;o.material.clippingPlanes=[];o.castShadow=/Wall/.test(n);if(/Glass/.test(n)){o.material.transparent=true;o.material.opacity=.5}}
     if(/^Mass_/.test(n))o.userData.mass=1;
     if(/Grass|Stone_paving|Paving|Asphalt|Kerb|Water|Foliage|Bark/.test(n))o.userData.site=1;
     PARTS.push(o)});
