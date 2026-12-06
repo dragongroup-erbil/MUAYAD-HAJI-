@@ -130,6 +130,7 @@ footer i{font-family:Fraunces,serif}
 }
 @media(max-width:520px){.rail nav a:nth-child(n+5){display:none}}
 </style>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
@@ -284,16 +285,21 @@ footer i{font-family:Fraunces,serif}
 </section>
 
 <!-- 08 MODEL -->
-<section id="model" class="ch">
-  <div class="head reveal"><div class="num">08</div><div><h2>The 3D model</h2><p>Walk around the building, cut it by floor or with a live section, change the sun and play the story.</p></div></div>
+<section id="model" class="ch dark">
+  <div class="head reveal"><div class="num">08</div><div><h2>Put the building on your desk</h2><p>Augmented reality — open this page on a phone, tap <b>View in your space</b> and place the cancer center on the table in front of you, at model scale.</p></div></div>
   <div class="three">
-    <div class="reveal" style="position:relative;border:1px solid var(--lineD);background:var(--d)"><iframe src="model.html" title="Interactive 3D model" loading="lazy" allow="fullscreen" style="display:block;width:100%;height:min(78vh,760px);border:0"></iframe></div>
+    <div class="reveal" style="border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 30%,#33495a,#1b262e)">
+      <model-viewer src="ar.glb" ar ar-modes="scene-viewer webxr quick-look" ar-scale="auto" camera-controls auto-rotate rotation-per-second="12deg" shadow-intensity="1" exposure="1.05" environment-image="neutral" camera-orbit="35deg 60deg auto" scale="0.01 0.01 0.01" style="width:100%;height:min(70vh,640px);background:transparent" alt="The Healing Spine — AR model">
+        <button slot="ar-button" class="btn fill" style="position:absolute;left:16px;bottom:16px;margin:0">◎ View in your space</button>
+      </model-viewer>
+    </div>
     <div class="reveal">
-      <p class="lead">Interactive model of the final design on the final site, with the exploded floors.</p>
-      <a class="btn" href="model.html" style="background:var(--d);color:var(--c);border-color:var(--d)">Open full screen →</a><br>
-      <a class="btn" href="model_sketchup.dae" download>⬇ SketchUp (.dae)</a>
-      <a class="btn" href="model.glb" download>⬇ glTF (.glb)</a>
-      <p class="note">Final sheets: <a href="sheet01.jpg" data-lb="sheet01.jpg" data-t="Final sheet 01">sheet 01</a> · <a href="sheet02.jpg" data-lb="sheet02.jpg" data-t="Final sheet 02">sheet 02</a> (400 × 100 cm)</p>
+      <p class="lead">Scan, tap, place. The whole hospital at 1:100 on any surface — walk around it with the phone.</p>
+      <table class="spec" style="color:var(--c)">
+        <tr><td>AR</td><td>Android (Scene Viewer) and iPhone (Quick Look) — no app needed</td></tr>
+        <tr><td>Live model</td><td>At the top of this page — floors, plans with furniture, night mode and traffic</td></tr>
+        <tr><td>Files</td><td><a href="model_sketchup.dae" download>SketchUp (.dae)</a> · <a href="model.glb" download>glTF (.glb)</a> · <a href="sheet01.jpg" data-lb="sheet01.jpg" data-t="Final sheet 01">sheet 01</a> · <a href="sheet02.jpg" data-lb="sheet02.jpg" data-t="Final sheet 02">sheet 02</a></td></tr>
+      </table>
     </div>
   </div>
 </section>
