@@ -32,10 +32,21 @@ main{margin-left:84px}
 .cover .meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px;border-top:1px solid var(--line);padding-top:22px;font-size:13px}
 .cover .meta b{display:block;font:500 10px Inter;letter-spacing:.2em;text-transform:uppercase;opacity:.55;margin-bottom:2px}
 .cover .pic{position:relative;overflow:hidden}
-.cover .pic img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);animation:drift 22s ease-in-out infinite alternate}
+
 @keyframes drift{to{transform:scale(1.12) translate(-2%,-1%)}}
 .cover .pic .cap{position:absolute;right:18px;bottom:16px;font:500 10px Inter;letter-spacing:.2em;text-transform:uppercase;background:rgba(35,50,60,.7);padding:6px 10px}
 .scroll{font:500 10px Inter;letter-spacing:.24em;text-transform:uppercase;opacity:.6}
+
+#v3{background:radial-gradient(120% 90% at 60% 30%,#33495a 0%,#23323c 55%,#1b262e 100%);min-height:62vh}
+#c3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ld{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:500 10px Inter;letter-spacing:.24em;text-transform:uppercase;color:var(--c);transition:opacity .8s}
+#ld i{width:160px;height:1px;background:rgba(243,238,229,.2)}#ld b{display:block;height:1px;width:0;background:var(--c);transition:width .3s}
+#v3 .ui{position:absolute;left:16px;right:16px;top:16px;display:flex;flex-wrap:wrap;gap:8px;z-index:4}
+#v3 .seg{display:flex;border:1px solid rgba(243,238,229,.35);background:rgba(27,38,46,.55);backdrop-filter:blur(6px)}
+#v3 .seg button,#rot{background:none;border:0;color:var(--c);font:500 10px Inter;letter-spacing:.16em;text-transform:uppercase;padding:9px 11px;cursor:pointer;opacity:.6}
+#v3 .seg button.on{opacity:1;background:var(--c);color:var(--d)}
+#rot{border:1px solid rgba(243,238,229,.35);background:rgba(27,38,46,.55);font-size:15px;padding:5px 11px}#rot.on{opacity:1}
+#v3 .cap{left:16px;right:auto}
 /* ---------- chapters ---------- */
 .ch{padding:clamp(56px,8vw,120px) clamp(22px,6vw,90px);border-bottom:1px solid var(--lineD)}
 .ch.dark{background:var(--d);color:var(--c);border-color:var(--line)}
@@ -110,7 +121,7 @@ footer i{font-family:Fraunces,serif}
  .rail .mark{writing-mode:horizontal-tb;transform:none;font-size:17px}
  .rail nav{flex-direction:row;gap:12px}.rail nav a{font-size:10px}.rail .yr{display:none}
  main{margin-left:0;padding-top:54px}
- .cover{grid-template-columns:1fr}.cover .pic{height:52vh;order:-1}
+ .cover{grid-template-columns:1fr}.cover .pic{height:66vh;order:-1}
  .grid2,.three{grid-template-columns:1fr}
  .cards{grid-template-columns:1fr}
  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -149,7 +160,16 @@ footer i{font-family:Fraunces,serif}
       <p class="scroll" style="margin-top:28px">Scroll to read the project ↓</p>
     </div>
   </div>
-  <div class="pic"><img src="aerial.jpg" alt="Aerial view of the cancer center at golden hour"><span class="cap">Aerial view · golden hour</span></div>
+  <div class="pic" id="v3">
+    <canvas id="c3"></canvas>
+    <div id="ld"><span>Loading the 3D model</span><i><b id="ldb"></b></i></div>
+    <div class="ui">
+      <div class="seg"><button data-v="axo" class="on">Axo</button><button data-v="top">Plan</button><button data-v="garden">Gardens</button><button data-v="street">Street</button></div>
+      <div class="seg"><button data-f="0">B</button><button data-f="1">G</button><button data-f="2">1F</button><button data-f="3">2F</button><button data-f="4" class="on">All</button></div>
+      <button id="rot" class="on" title="Turn">⟳</button>
+    </div>
+    <span class="cap">Live 3D model · drag to turn · pinch to zoom</span>
+  </div>
 </header>
 
 <!-- 01 IDEA -->
@@ -319,6 +339,50 @@ document.querySelectorAll('[data-lb]').forEach(el=>el.addEventListener('click',e
 document.getElementById('lbx').onclick=()=>lb.classList.remove('on');
 document.getElementById('lbz').onclick=()=>lb.classList.toggle('full');
 addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const box=document.getElementById('v3'),cv=document.getElementById('c3');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.localClippingEnabled=true;
+const S=new THREE.Scene();const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(30,1,1,4000);
+const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.maxPolarAngle=Math.PI*0.47;ctl.minDistance=60;ctl.maxDistance=900;ctl.autoRotate=true;ctl.autoRotateSpeed=0.55;
+S.add(new THREE.HemisphereLight(0xf3eee5,0x23323c,0.55));
+const sun=new THREE.DirectionalLight(0xfff1dc,2.4);sun.position.set(-180,240,140);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:900});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;S.add(sun);
+const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),100);
+const FL=[-0.3,4.2,8.7,13.2,100];
+const V={axo:[[230,190,260],[0,0,0]],top:[[1,620,1],[0,0,0]],garden:[[-150,60,-230],[0,6,-20]],street:[[120,14,260],[5,8,40]]};
+let tgtP=null,tgtT=null;
+function go(k){const [p,t]=V[k];tgtP=new THREE.Vector3(...p);tgtT=new THREE.Vector3(...t)}
+function size(){const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();cam.position.set(420,520,520);ctl.target.set(0,0,0);go('axo');
+new GLTFLoader().load('model.glb',g=>{
+  const m=g.scene;
+  m.traverse(o=>{if(!o.isMesh)return;const mt=o.material;const n=(mt.name||'')+(o.name||'');
+    const ground=/Grass|Stone_paving|Paving|Asphalt|Kerb|Water/.test(n);
+    o.receiveShadow=true;o.castShadow=!ground;
+    mt.side=THREE.DoubleSide;if(!ground)mt.clippingPlanes=[clip];mt.clipShadows=true;
+    if(mt.color){const c=mt.color;}
+    if(/Glass/.test(n)){mt.transparent=true;mt.opacity=.45;mt.roughness=.08;mt.metalness=.1;mt.color.set(0x8fb3c7)}
+    else{mt.roughness=Math.max(mt.roughness,.75);mt.metalness=0}
+    if(/Foliage/.test(n)){mt.flatShading=false}});
+  S.add(m);const ld=document.getElementById('ld');ld.style.opacity=0;setTimeout(()=>ld.remove(),900);
+},e=>{if(e.total)document.getElementById('ldb').style.width=(e.loaded/e.total*100)+'%'},()=>{box.style.background='url(aerial.jpg) center/cover';document.getElementById('ld').remove()});
+document.querySelectorAll('#v3 [data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#v3 [data-v]').forEach(x=>x.classList.toggle('on',x===b));go(b.dataset.v)});
+document.querySelectorAll('#v3 [data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#v3 [data-f]').forEach(x=>x.classList.toggle('on',x===b));clip.constant=FL[+b.dataset.f]});
+const rot=document.getElementById('rot');rot.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;rot.classList.toggle('on',ctl.autoRotate)};
+cv.addEventListener('pointerdown',()=>{tgtP=null});
+(function loop(){requestAnimationFrame(loop);
+  if(tgtP){cam.position.lerp(tgtP,.06);ctl.target.lerp(tgtT,.06);if(cam.position.distanceTo(tgtP)<1)tgtP=null}
+  ctl.update();R.render(S,cam)})();
 </script>
 </body>
 </html>
