@@ -168,7 +168,7 @@ footer i{font-family:Fraunces,serif}
       <div class="seg"><button data-f="0">B</button><button data-f="1">G</button><button data-f="2">1F</button><button data-f="3">2F</button><button data-f="4" class="on">All</button></div>
       <button id="rot" class="on" title="Turn">⟳</button>
     </div>
-    <span class="cap">Live 3D model · drag to turn · pinch to zoom</span>
+    <span class="cap">Live 3D model · choose a floor to see its plan inside the building</span>
   </div>
 </header>
 
@@ -358,8 +358,9 @@ S.add(new THREE.HemisphereLight(0xf3eee5,0x23323c,0.55));
 const sun=new THREE.DirectionalLight(0xfff1dc,2.4);sun.position.set(-180,240,140);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:900});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;S.add(sun);
 const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),100);
-const FL=[-0.3,4.2,8.7,13.2,100];
-const V={axo:[[230,190,260],[0,0,0]],top:[[1,620,1],[0,0,0]],garden:[[-150,60,-230],[0,6,-20]],street:[[120,14,260],[5,8,40]]};
+const FL=[-0.3,4.2,8.7,13.2,100];const PARTS=[];const KEY=['B','G','1','2'];
+function setFloor(f){clip.constant=f<4?FL[f]-1.9:100;PARTS.forEach(o=>{if(o.userData.plan)o.visible=f<4&&o.userData.plan===KEY[f];else if(o.userData.mass)o.visible=f===4;else if(o.userData.site)o.visible=f!==0})}
+const V={plan3:[[110,190,150],[0,0,-5]],axo:[[230,190,260],[0,0,0]],top:[[1,620,1],[0,0,0]],garden:[[-150,60,-230],[0,6,-20]],street:[[120,14,260],[5,8,40]]};
 let tgtP=null,tgtT=null;
 function go(k){const [p,t]=V[k];tgtP=new THREE.Vector3(...p);tgtT=new THREE.Vector3(...t)}
 function size(){const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
@@ -374,10 +375,15 @@ new GLTFLoader().load('model.glb',g=>{
     if(/Glass/.test(n)){mt.transparent=true;mt.opacity=.45;mt.roughness=.08;mt.metalness=.1;mt.color.set(0x8fb3c7)}
     else{mt.roughness=Math.max(mt.roughness,.75);mt.metalness=0}
     if(/Foliage/.test(n)){mt.flatShading=false}});
+  m.traverse(o=>{if(!o.isMesh)return;const n=o.material.name||'';
+    const pm=n.match(/^Plan(?:Wall|Glass|Line|Floor)_([BG12])/);if(pm){o.userData.plan=pm[1];o.visible=false;o.material.clippingPlanes=[];o.castShadow=/Wall/.test(n);if(/Glass/.test(n)){o.material.transparent=true;o.material.opacity=.5}}
+    if(/^Mass_/.test(n))o.userData.mass=1;
+    if(/Grass|Stone_paving|Paving|Asphalt|Kerb|Water|Foliage|Bark/.test(n))o.userData.site=1;
+    PARTS.push(o)});
   S.add(m);const ld=document.getElementById('ld');ld.style.opacity=0;setTimeout(()=>ld.remove(),900);
 },e=>{if(e.total)document.getElementById('ldb').style.width=(e.loaded/e.total*100)+'%'},()=>{box.style.background='url(aerial.jpg) center/cover';document.getElementById('ld').remove()});
 document.querySelectorAll('#v3 [data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#v3 [data-v]').forEach(x=>x.classList.toggle('on',x===b));go(b.dataset.v)});
-document.querySelectorAll('#v3 [data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#v3 [data-f]').forEach(x=>x.classList.toggle('on',x===b));clip.constant=FL[+b.dataset.f]});
+document.querySelectorAll('#v3 [data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#v3 [data-f]').forEach(x=>x.classList.toggle('on',x===b));setFloor(+b.dataset.f);if(+b.dataset.f<4){ctl.autoRotate=false;rot.classList.remove('on');go('plan3')}});
 const rot=document.getElementById('rot');rot.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;rot.classList.toggle('on',ctl.autoRotate)};
 cv.addEventListener('pointerdown',()=>{tgtP=null});
 (function loop(){requestAnimationFrame(loop);
